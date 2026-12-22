@@ -1,0 +1,25 @@
+@startwbs
+* FormMain
+** Hệ thống
+*** Đổi mật khẩu\n(FormDoiMatKhau)
+*** Đăng xuất\n(FormDangNhap)
+*** Thoát
+** Danh mục
+*** Loại hàng\n(FormLoaiHang)
+*** Hàng hoá\n(FormHangHoa)
+*** Khách hàng\n(FormKhachHang)
+*** Nhân viên\n(FormNhanVien)
+** Nghiệp vụ
+*** Lập hoá đơn\n(FormHoaDon)
+*** Duyệt hoá đơn\n(FormHoaDon)
+*** Huỷ hoá đơn\n(FormHoaDon)
+*** Nhập hàng\n(FormPhieuNhap)
+** Tra cứu
+*** Tìm hàng hoá\n(FormTimHangHoa)
+*** Tìm hoá đơn\n(FormTimHoaDon)
+*** Tra cứu phiếu nhập\n(FormPhieuNhap)
+** Thống kê - Báo cáo
+*** Thống kê doanh thu\n(FormThongKe)
+*** In báo cáo\n(FormInBaoCao)
+*** Cảnh báo sắp hết\n(FormThongKe)
+@endwbs

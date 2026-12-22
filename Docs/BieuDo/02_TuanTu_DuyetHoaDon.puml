@@ -1,0 +1,29 @@
+@startuml
+actor "Chủ cửa hàng" as Chu
+participant "FormHoaDon" as Form
+participant "XuLyHoaDon" as XL
+participant "DuLieuHoaDon" as DL
+database "CSDL" as DB
+Chu -> Form: Chọn hóa đơn Chờ duyệt, bấm Duyệt
+Form -> XL: DuyetHoaDon(MaHD, MaNVDuyet)
+XL -> DL: LayChiTietHoaDon(MaHD)
+DL -> DB: Đọc các dòng chi tiết và số tồn
+DB --> DL: Danh sách chi tiết, số tồn
+DL --> XL: Danh sách chi tiết, số tồn
+XL -> XL: Kiểm tra lại đủ tồn mọi dòng
+alt Đủ tồn tất cả mặt hàng
+  loop Mỗi dòng chi tiết
+    XL -> DL: TruTonKho(MaHH, SoLuong)
+    DL -> DB: Trừ tồn kho
+  end
+  XL -> DL: CapNhatTrangThai(MaHD, Đã duyệt, MaNVDuyet)
+  DL -> DB: Lưu trạng thái, người duyệt, ngày duyệt
+  XL -> XL: Xác nhận giao tác
+  XL --> Form: Duyệt thành công
+  Form --> Chu: Hiện hóa đơn Đã duyệt, in hóa đơn
+else Có mặt hàng thiếu tồn
+  XL -> XL: Hủy giao tác
+  XL --> Form: Báo tên mặt hàng thiếu tồn
+  Form --> Chu: Hiện thông báo thiếu tồn\nhóa đơn giữ Chờ duyệt, tồn kho không đổi
+end
+@enduml

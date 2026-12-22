@@ -1,0 +1,60 @@
+@startuml
+class NhanVien {
+  MaNV : int
+  HoTen : string
+  SDT : string
+  TenDangNhap : string
+  MatKhauHash : string
+  VaiTro : string
+  TrangThai : string
+}
+class LoaiHang {
+  MaLoai : int
+  TenLoai : string
+}
+class KhachHang {
+  MaKH : int
+  HoTen : string
+  SDT : string
+  DiaChi : string
+}
+class HangHoa {
+  MaHH : string
+  TenHH : string
+  DonViTinh : string
+  DonGia : decimal
+  TonKho : int
+  TonToiThieu : int
+  DangKinhDoanh : bool
+}
+class HoaDon {
+  MaHD : int
+  NgayLap : datetime
+  TrangThai : string
+  NgayDuyet : datetime
+  NgayHuy : datetime
+  LyDoHuy : string
+  GhiChu : string
+}
+class ChiTietHoaDon {
+  SoLuong : int
+  DonGia : decimal
+}
+class PhieuNhap {
+  MaPN : int
+  NgayNhap : datetime
+  SoLuong : int
+  DonGiaNhap : decimal
+  NhaCungCap : string
+  GhiChu : string
+}
+LoaiHang "1" -- "0..*" HangHoa
+KhachHang "0..1" -- "0..*" HoaDon
+NhanVien "1" -- "0..*" HoaDon : lập
+NhanVien "0..1" -- "0..*" HoaDon : duyệt
+NhanVien "0..1" -- "0..*" HoaDon : hủy
+HoaDon "1" *-- "1..*" ChiTietHoaDon
+HangHoa "1" -- "0..*" ChiTietHoaDon
+HangHoa "1" -- "0..*" PhieuNhap
+NhanVien "1" -- "0..*" PhieuNhap : nhập
+@enduml

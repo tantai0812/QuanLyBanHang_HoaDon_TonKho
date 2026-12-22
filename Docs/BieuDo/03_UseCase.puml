@@ -1,0 +1,40 @@
+@startuml
+left to right direction
+actor "Nhân viên bán hàng" as NV
+actor "Chủ cửa hàng" as Chu
+rectangle "Phần mềm quản lý bán hàng" {
+  usecase "Đăng nhập" as UC1
+  usecase "Đổi mật khẩu" as UC2
+  usecase "Đăng xuất" as UC3
+  usecase "Lập hóa đơn" as UC4
+  usecase "Sửa hóa đơn Chờ duyệt" as UC5
+  usecase "Hủy hóa đơn Chờ duyệt" as UC6
+  usecase "Quản lý khách hàng" as UC7
+  usecase "Tra cứu hàng hóa, hóa đơn" as UC8
+  usecase "Duyệt hóa đơn" as UC9
+  usecase "In hóa đơn" as UC10
+  usecase "Hủy hóa đơn Đã duyệt" as UC11
+  usecase "Quản lý loại hàng, hàng hóa" as UC12
+  usecase "Quản lý nhân viên" as UC13
+  usecase "Nhập hàng" as UC14
+  usecase "Tra cứu phiếu nhập" as UC15
+  usecase "Thống kê doanh thu, hàng sắp hết" as UC16
+}
+NV --> UC1
+NV --> UC2
+NV --> UC3
+NV --> UC4
+NV --> UC5
+NV --> UC6
+NV --> UC7
+NV --> UC8
+Chu --|> NV
+Chu --> UC9
+Chu --> UC11
+Chu --> UC12
+Chu --> UC13
+Chu --> UC14
+Chu --> UC15
+Chu --> UC16
+UC9 ..> UC10 : <<include>>
+@enduml

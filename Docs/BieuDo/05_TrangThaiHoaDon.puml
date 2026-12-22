@@ -1,0 +1,11 @@
+@startuml
+[*] --> ChoDuyet : Lập hóa đơn\ntồn kho không đổi
+state "Chờ duyệt" as ChoDuyet
+state "Đã duyệt" as DaDuyet
+state "Đã hủy" as DaHuy
+ChoDuyet --> ChoDuyet : Sửa hóa đơn\nngười lập hoặc chủ cửa hàng\ntồn kho không đổi
+ChoDuyet --> DaDuyet : Duyệt [đủ tồn kho]\nchủ cửa hàng duyệt, trừ tồn kho
+ChoDuyet --> DaHuy : Hủy hóa đơn Chờ duyệt\nnhập lý do, tồn kho không đổi
+DaDuyet --> DaHuy : Hủy hóa đơn Đã duyệt\nchủ cửa hàng hủy, nhập lý do\ncộng lại tồn kho
+DaHuy --> [*]
+@enduml

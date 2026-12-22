@@ -1,0 +1,27 @@
+@startuml
+actor "Nhân viên bán hàng" as NV
+participant "FormHoaDon" as Form
+participant "XuLyHoaDon" as XL
+participant "DuLieuHoaDon" as DL
+database "CSDL" as DB
+NV -> Form: Chọn khách quen hoặc để trống (khách lẻ)\nchọn hàng, nhập số lượng, bấm Lưu
+Form -> XL: LapHoaDon(MaKH, MaNVLap, danhSachChiTiet)
+XL -> XL: Kiểm tra hóa đơn có dòng hàng\nkiểm tra hàng đang kinh doanh\nkiểm tra trùng mặt hàng, lấy đơn giá hiện hành\nkiểm tra tồn chỉ để cảnh báo
+XL -> DL: ThemHoaDon(MaKH, MaNVLap)
+DL -> DB: Lưu hóa đơn Chờ duyệt
+DB --> DL: MaHD
+DL --> XL: MaHD
+loop Mỗi dòng chi tiết
+  XL -> DL: ThemChiTiet(MaHD, MaHH, SoLuong, DonGia)
+  DL -> DB: Lưu dòng chi tiết
+end
+alt Thành công
+  XL -> XL: Xác nhận giao tác
+  XL --> Form: Lập hóa đơn thành công
+  Form --> NV: Hiện hóa đơn Chờ duyệt\ntổng tiền tính từ các dòng chi tiết
+else Lỗi
+  XL -> XL: Hủy giao tác
+  XL --> Form: Báo lỗi
+  Form --> NV: Hiện thông báo lỗi, không lưu gì
+end
+@enduml

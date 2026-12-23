@@ -1,0 +1,110 @@
+
+CREATE DATABASE QL_BanHang;
+GO
+USE QL_BanHang;
+GO
+
+CREATE TABLE NhanVien (
+    MaNV INT IDENTITY(1,1) NOT NULL,
+    HoTen NVARCHAR(100) NOT NULL,
+    SDT VARCHAR(15) NULL,
+    TenDangNhap VARCHAR(50) NOT NULL,
+    MatKhauHash CHAR(64) NOT NULL,
+    VaiTro NVARCHAR(20) NOT NULL,
+    TrangThai NVARCHAR(20) NOT NULL CONSTRAINT DF_NhanVien_TrangThai DEFAULT N'Hoạt động',
+    CONSTRAINT PK_NhanVien PRIMARY KEY (MaNV),
+    CONSTRAINT UQ_NhanVien_TenDangNhap UNIQUE (TenDangNhap),
+    CONSTRAINT CK_NhanVien_VaiTro CHECK (VaiTro IN (N'Chủ cửa hàng', N'Bán hàng')),
+    CONSTRAINT CK_NhanVien_TrangThai CHECK (TrangThai IN (N'Hoạt động', N'Khóa'))
+);
+GO
+
+CREATE TABLE LoaiHang (
+    MaLoai INT IDENTITY(1,1) NOT NULL,
+    TenLoai NVARCHAR(100) NOT NULL,
+    CONSTRAINT PK_LoaiHang PRIMARY KEY (MaLoai),
+    CONSTRAINT UQ_LoaiHang_TenLoai UNIQUE (TenLoai)
+);
+GO
+
+CREATE TABLE KhachHang (
+    MaKH INT IDENTITY(1,1) NOT NULL,
+    HoTen NVARCHAR(100) NOT NULL,
+    SDT VARCHAR(15) NOT NULL,
+    DiaChi NVARCHAR(250) NULL,
+    CONSTRAINT PK_KhachHang PRIMARY KEY (MaKH),
+    CONSTRAINT UQ_KhachHang_SDT UNIQUE (SDT)
+);
+GO
+
+CREATE TABLE HangHoa (
+    MaHH VARCHAR(20) NOT NULL,
+    TenHH NVARCHAR(150) NOT NULL,
+    MaLoai INT NOT NULL,
+    DonViTinh NVARCHAR(20) NOT NULL,
+    DonGia DECIMAL(18,0) NOT NULL,
+    TonKho INT NOT NULL CONSTRAINT DF_HangHoa_TonKho DEFAULT 0,
+    TonToiThieu INT NOT NULL CONSTRAINT DF_HangHoa_TonToiThieu DEFAULT 0,
+    DangKinhDoanh BIT NOT NULL CONSTRAINT DF_HangHoa_DangKinhDoanh DEFAULT 1,
+    CONSTRAINT PK_HangHoa PRIMARY KEY (MaHH),
+    CONSTRAINT FK_HangHoa_LoaiHang FOREIGN KEY (MaLoai) REFERENCES LoaiHang(MaLoai),
+    CONSTRAINT CK_HangHoa_DonGia CHECK (DonGia > 0),
+    CONSTRAINT CK_HangHoa_TonKho CHECK (TonKho >= 0),
+    CONSTRAINT CK_HangHoa_TonToiThieu CHECK (TonToiThieu >= 0)
+);
+GO
+
+CREATE TABLE HoaDon (
+    MaHD INT IDENTITY(1,1) NOT NULL,
+    NgayLap DATETIME NOT NULL CONSTRAINT DF_HoaDon_NgayLap DEFAULT GETDATE(),
+    MaKH INT NULL,
+    MaNVLap INT NOT NULL,
+    TrangThai NVARCHAR(20) NOT NULL CONSTRAINT DF_HoaDon_TrangThai DEFAULT N'Chờ duyệt',
+    MaNVDuyet INT NULL,
+    NgayDuyet DATETIME NULL,
+    MaNVHuy INT NULL,
+    NgayHuy DATETIME NULL,
+    LyDoHuy NVARCHAR(300) NULL,
+    GhiChu NVARCHAR(300) NULL,
+    CONSTRAINT PK_HoaDon PRIMARY KEY (MaHD),
+    CONSTRAINT FK_HoaDon_KhachHang FOREIGN KEY (MaKH) REFERENCES KhachHang(MaKH),
+    CONSTRAINT FK_HoaDon_NhanVienLap FOREIGN KEY (MaNVLap) REFERENCES NhanVien(MaNV),
+    CONSTRAINT FK_HoaDon_NhanVienDuyet FOREIGN KEY (MaNVDuyet) REFERENCES NhanVien(MaNV),
+    CONSTRAINT FK_HoaDon_NhanVienHuy FOREIGN KEY (MaNVHuy) REFERENCES NhanVien(MaNV),
+    CONSTRAINT CK_HoaDon_TrangThai CHECK (
+        (TrangThai = N'Chờ duyệt' AND MaNVDuyet IS NULL AND NgayDuyet IS NULL AND MaNVHuy IS NULL AND NgayHuy IS NULL)
+        OR (TrangThai = N'Đã duyệt' AND MaNVDuyet IS NOT NULL AND NgayDuyet IS NOT NULL)
+        OR (TrangThai = N'Đã hủy' AND MaNVHuy IS NOT NULL AND NgayHuy IS NOT NULL AND LyDoHuy IS NOT NULL)
+    )
+);
+GO
+
+CREATE TABLE ChiTietHoaDon (
+    MaHD INT NOT NULL,
+    MaHH VARCHAR(20) NOT NULL,
+    SoLuong INT NOT NULL,
+    DonGia DECIMAL(18,0) NOT NULL,
+    CONSTRAINT PK_ChiTietHoaDon PRIMARY KEY (MaHD, MaHH),
+    CONSTRAINT FK_ChiTietHoaDon_HoaDon FOREIGN KEY (MaHD) REFERENCES HoaDon(MaHD),
+    CONSTRAINT FK_ChiTietHoaDon_HangHoa FOREIGN KEY (MaHH) REFERENCES HangHoa(MaHH),
+    CONSTRAINT CK_ChiTietHoaDon_SoLuong CHECK (SoLuong > 0),
+    CONSTRAINT CK_ChiTietHoaDon_DonGia CHECK (DonGia > 0)
+);
+GO
+
+CREATE TABLE PhieuNhap (
+    MaPN INT IDENTITY(1,1) NOT NULL,
+    NgayNhap DATETIME NOT NULL CONSTRAINT DF_PhieuNhap_NgayNhap DEFAULT GETDATE(),
+    MaHH VARCHAR(20) NOT NULL,
+    SoLuong INT NOT NULL,
+    DonGiaNhap DECIMAL(18,0) NOT NULL,
+    MaNV INT NOT NULL,
+    NhaCungCap NVARCHAR(150) NULL,
+    GhiChu NVARCHAR(300) NULL,
+    CONSTRAINT PK_PhieuNhap PRIMARY KEY (MaPN),
+    CONSTRAINT FK_PhieuNhap_HangHoa FOREIGN KEY (MaHH) REFERENCES HangHoa(MaHH),
+    CONSTRAINT FK_PhieuNhap_NhanVien FOREIGN KEY (MaNV) REFERENCES NhanVien(MaNV),
+    CONSTRAINT CK_PhieuNhap_SoLuong CHECK (SoLuong > 0),
+    CONSTRAINT CK_PhieuNhap_DonGiaNhap CHECK (DonGiaNhap >= 0)
+);
+GO
